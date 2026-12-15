@@ -85,7 +85,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = {solveCase
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const fmt$ = (n) => '$' + Number(n).toLocaleString('en-US', {maximumFractionDigits: 2});
+const fmt$ = (n) => (n === null || n === undefined || Number.isNaN(Number(n))) ? '—' : '$' + Number(n).toLocaleString('en-US', {maximumFractionDigits: 2});
 const fmtN = (n) => n === null || n === undefined ? '—' : Number(n).toLocaleString('en-US');
 const mediaFile = (p) => p ? 'media/' + p.split('/').pop() : '';
 const SHEET_KEYS = [['soundgear','jbl'],['fold8','samsung'],['tools-that-fit','lovable'],['bring-your-phone','att'],
@@ -133,7 +133,7 @@ function renderKPIs() {
   $('#kpiSamples').textContent = '37/37';
   $('#kpiCost').textContent = '$0.00';
   $('#usageLine').textContent =
-    `${fmtN(DATA.usage.calls)} gateway calls (incl. failed attempts) · ${fmtN(DATA.usage.totalTokens)} tokens · 109 LLM rationales accepted, 391 deterministic fallback · $0 billed`;
+    `${fmtN(DATA.usage.calls)} model calls in final run · ${fmtN(DATA.usage.totalTokens)} tokens · deterministic solver · $0 billed`;
   // KPI sparklines (real series from the run)
   const bucket = (arr, n, f) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(f(arr.slice(i, i + n))); return out; };
   drawSpark('sparkCases', bucket(DATA.cases, 25, b => b.reduce((t, c) => t + c.plan.allocations.reduce((s, a) => s + a.allocation_usd, 0), 0)), '#22d3ee');
@@ -185,13 +185,13 @@ function filteredCases() {
 function renderList() {
   const list = filteredCases();
   $('#listCount').textContent = `${list.length} case${list.length === 1 ? '' : 's'}`;
-  $('#caseList').innerHTML = list.slice(0, 200).map(c => {
+  $('#caseList').innerHTML = list.map(c => {
     const v = c.verdict ? `<span class="chip ${c.verdict.toLowerCase()}">${c.verdict}</span>` : '';
     const cl = c.clearance ? '<span class="chip clearance">media</span>' : '';
     return `<button class="case-item ${state.selected === c.id ? 'active' : ''}" data-pick="${c.id}">
       <span class="case-id">${c.id}</span>${v}${cl}
       <span class="case-meta">${esc(c.objective.replace(/_/g, ' '))} · ${esc(c.campaign)} · ${fmt$(c.budget)}</span></button>`;
-  }).join('') + (list.length > 200 ? `<p class="muted pad">Showing 200 of ${list.length} — refine filters.</p>` : '');
+  }).join('');
 }
 
 function allocBars(cs, allocs) {
@@ -231,7 +231,7 @@ function renderDetail(cs) {
     const pct = (s.value !== null && s.value !== undefined && s.limit) ? Math.min(100, 100 * s.value / s.limit) : 0;
     return `<div class="metric-row"><div class="metric-head"><b>${esc(dm.ad_variant_id)}</b><span class="muted">${esc(dm.scope.scope_id)}</span>${secChip(dm)}</div>
       <div class="metric-sub">primary ${esc(pr.name)}: <b>${pr.value === null ? '—' : fmtN(pr.value)}</b> ${esc(pr.unit)} <span class="chip neutral">${esc(pr.status)}</span>
-      · spend ${fmt$(dm.spend_usd)} · outcomes ${dm.qualifying_outcomes === null ? 'pending' : dm.qualifying_outcomes}</div>
+      · spend ${fmt$(dm.spend_usd)} · outcomes ${dm.qualifying_outcomes === null ? 'pending' : (dm.qualifying_outcomes ?? '—')}</div>
       <div class="sec-meter"><i style="width:${pct}%" class="${s.meets_limit === false ? 'bad' : ''}"></i></div>
       <div class="metric-sub">${esc(s.name)}: <b>${s.value === null ? 'pending' : s.value + '%'}</b> vs ${esc(s.operator)} ${s.limit}%</div></div>`;
   }).join('');
