@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchestrate Live — Marketing Budget Agent Console</title>
+<meta name="description" content="Interactive console for the HackerRank Orchestrate December 2026 deterministic campaign-planning agent: 500 scored plans, live in-browser solver, media-clearance evidence, evaluation verdicts.">
+<meta name="theme-color" content="#05070f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}.loader{display:none}</style></noscript>
+</head>
+<body>
+<div id="scrollProgress" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<header class="topbar">
+  <div class="brand"><span class="logo">◈</span> ORCHESTRATE<span class="brand-dim">/LIVE</span></div>
+  <nav>
+    <a href="#dashboard">Dashboard</a><a href="#explorer">Case Explorer</a><a href="#gallery">Media Clearance</a><a href="#evaluation">Evaluation</a><a href="#architecture">Architecture</a>
+  </nav>
+  <span class="live-badge"><i></i>AGENT ONLINE</span>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <div class="orb orb-a" aria-hidden="true"></div><div class="orb orb-b" aria-hidden="true"></div>
+    <p class="eyebrow">HACKERRANK ORCHESTRATE · DECEMBER 2026 · “ARE THE CAMPAIGNS WORKING?”</p>
+    <h1>Every budget decision,<br><span class="grad">recomputed live in your browser.</span></h1>
+    <p class="hero-sub">A deterministic campaign-planning agent over 30 clients and 500 scored requests. Pick a case, press
+      <b>Run Agent</b>, and watch the cutoff-filtered evidence become a verified allocation — then compare it against the submitted plan.</p>
+    <div class="kpi-row">
+      <div class="kpi"><b id="kpiCases">0</b><span>scored cases</span><svg class="spark" id="sparkCases" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="kpi"><b id="kpiPass">0</b><span>evaluation PASS</span><small id="kpiPassPct"></small><svg class="spark" id="sparkPass" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="kpi"><b id="kpiSamples">—</b><span>sample plans exact</span><svg class="spark" id="sparkSamples" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="kpi"><b id="kpiCost">$0.00</b><span>billed model cost</span><svg class="spark" id="sparkCost" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    </div>
+    <p id="usageLine" class="muted small"></p>
+  </section>
+
+  <section id="dashboard" class="panel reveal">
+    <p class="eyebrow">OVERVIEW</p>
+    <h2>Portfolio dashboard</h2>
+    <div class="dash-grid">
+      <div class="dash-card"><h3>Evaluator verdicts</h3><div class="donut-wrap"><svg id="donut" viewBox="0 0 140 140" role="img" aria-label="Verdict distribution"></svg></div><div id="donutLegend" class="legend"></div></div>
+      <div class="dash-card"><h3>Requests by objective</h3><div id="objectiveBars"></div></div>
+      <div class="dash-card"><h3>Decision families</h3><div id="familyBars"></div><p class="muted small">Signed blocks, finance terms, bundles and the worst-case cohort rule sit on top of the core greedy ranker.</p></div>
+    </div>
+  </section>
+
+  <section id="explorer" class="panel reveal">
+    <div class="explorer-head">
+      <div><p class="eyebrow">LIVE SOLVER</p><h2 style="margin:0">Case explorer</h2></div>
+      <div class="dataset-toggle" role="group" aria-label="Dataset">
+        <button data-set="scored" class="active">Scored · 500</button><button data-set="sample">Samples · 37</button>
+      </div>
+    </div>
+    <div class="filters">
+      <input id="fSearch" type="search" placeholder="Search case / campaign / question…" aria-label="Search cases">
+      <select id="fObjective" aria-label="Objective"><option value="">All objectives</option><option>cost_per_outcome</option><option>max_confirmed_outcomes</option><option>net_value</option></select>
+      <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option>PASS</option><option>WARN</option><option>FAIL</option></select>
+      <select id="fFamily" aria-label="Family"><option value="">All families</option><option>core</option><option>indivisible</option><option>finance</option><option>question_signed</option><option>media_plan</option><option>worst_case</option></select>
+      <label class="check"><input id="fClearance" type="checkbox"> media-clearance only</label>
+      <span id="listCount" class="muted"></span>
+    </div>
+    <div class="explorer-grid">
+      <div id="caseList" class="case-list" role="listbox" aria-label="Cases"></div>
+      <div class="detail">
+        <div id="detailEmpty" class="muted pad">Select a case to inspect its evidence and plan.</div>
+        <div id="detailBody" style="display:none">
+          <h3 id="dTitle"></h3>
+          <p id="dSub" class="muted"></p>
+          <details class="question-box" open><summary>Client question</summary><p id="dQuestion"></p><p class="muted small">Decision family: <b id="dFamily"></b></p></details>
+          <div class="run-box">
+            <button id="runBtn" class="run-btn">▶ Run Agent (live JS solver)</button>
+            <div id="runSteps"></div>
+            <div id="runResult"></div>
+          </div>
+          <div id="dAlloc"></div>
+          <div id="dMetrics"></div>
+          <div id="dExtra"></div>
+          <div id="dRationale"></div>
+          <details class="evidence-box"><summary id="dEvidenceSummary">Evidence</summary><div id="dEvidence"></div></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery" class="panel reveal">
+    <p class="eyebrow">MULTIMODAL EVIDENCE</p>
+    <h2>Media-clearance gallery</h2>
+    <p class="muted">64 requests condition spend on the creative that actually served. Each card is the compliant variant decided from the real image or
+      timestamped video frames at the served segment window — open the case for the full citation.</p>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
+
+  <section id="evaluation" class="panel reveal">
+    <p class="eyebrow">VERIFICATION</p>
+    <h2>Evaluation</h2>
+    <div class="dash-grid">
+      <div class="dash-card"><h3>What the evaluator checks</h3>
+        <ul class="checklist">
+          <li><b>Evidence</b> — brief/scopes from the correct case, only records available by <code>as_of</code>, valid citation IDs.</li>
+          <li><b>Reasoning</b> — primary/secondary math recomputed from the databases; creative claims tied to served media; test designs priced against remaining budget and result dates.</li>
+          <li><b>Decision</b> — objective ranking respected; eligibility, shared scope caps, budget, and the secondary limit all enforced.</li>
+        </ul>
+        <p class="muted small">Result on the 500 scored cases: <b>488 PASS · 12 WARN · 0 FAIL</b>. WARNs are the signed-block projected primaries and the paired worst-case cases — documented overrides, not violations.</p>
+      </div>
+      <div class="dash-card"><h3>WARN cases (click to inspect)</h3><div id="warnList"></div></div>
+    </div>
+  </section>
+
+  <section id="architecture" class="panel reveal">
+    <p class="eyebrow">UNDER THE HOOD</p>
+    <h2>How the agent works</h2>
+    <div class="pipe">
+      <div class="pipe-step"><b>1 · Retrieve</b><span>Briefs, scopes, delivery, outcome, secondary, ad-limit, A/B and video-segment DBs — latest snapshot per delivery on/before <code>as_of</code>.</span></div>
+      <div class="pipe-step"><b>2 · Pool &amp; price</b><span>Deliveries pooled per (scope, ad); effective cap = min(scope cap, active ad limit); pending/unavailable flagged, never funded.</span></div>
+      <div class="pipe-step"><b>3 · Inspect media</b><span>Clearance cases decided from the served image/frames at the played window; compliant variant recorded with timestamp citations.</span></div>
+      <div class="pipe-step"><b>4 · Rank &amp; allocate</b><span>Global greedy by objective with shared scope capacity; signed-family rules for blocks, finance terms, bundles, worst-case cohorts.</span></div>
+      <div class="pipe-step"><b>5 · Verify</b><span>Budget reconciliation, eligibility, caps, secondary limits, citation validity — every plan, deterministically.</span></div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card"><h3>Comparisons &amp; tests</h3><p class="muted">Completed A/B arms are reported with spend, outcomes and secondary results; a creative element is credited only when the test isolates it. Proposed tests carry arms, varied/held-fixed, a decision rule, and cost/deadline feasibility when the request prices them.</p></div>
+      <div class="dash-card"><h3>Reproduce it</h3>
+        <div class="cmd"><code>python3 code/main.py --deterministic --workers 8</code><button data-copy="python3 code/main.py --deterministic --workers 8">Copy</button></div>
+        <div class="cmd"><code>python3 code/main.py --deterministic --no-llm</code><button data-copy="python3 code/main.py --deterministic --no-llm">Copy</button></div>
+        <div class="cmd"><code>python3 code/evaluation/main.py --no-judge</code><button data-copy="python3 code/evaluation/main.py --no-judge">Copy</button></div>
+        <p class="muted small">Fully offline with <code>--no-llm</code>. Inside <code>code.zip</code> the same files sit at the archive root: run <code>python3 main.py --deterministic</code> there with <code>dataset/</code> in the parent directory.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>HackerRank Orchestrate · December 2026 — deterministic agent console. Data: the submitted 500-case run plus the 37 worked samples; the in-browser solver recomputes allocations from exported evidence and matches the submitted plan on all 537 cases.</span>
+</footer>
+<div id="loader" class="loader"><div class="spin"></div><p>Loading agent evidence…</p></div>
+<script src="app.js"></script>
+</body>
+</html>
